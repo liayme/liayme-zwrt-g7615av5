@@ -69,6 +69,7 @@ jobs:
           path: |
             zwrt/.ccache
             zwrt/dl
+            !zwrt/dl/go-mod-cache
           key: zwrt-g7615av5-ccache-${{ hashFiles('configs/**') }}-${{ github.run_id }}
           restore-keys: |
             zwrt-g7615av5-ccache-${{ hashFiles('configs/**') }}-
@@ -147,8 +148,11 @@ jobs:
       - name: Download sources
         working-directory: zwrt
         run: |
+          # 清理可能残留的残缺 Go 模块缓存（*.mod / *.info / *.ziphash 均 <1KB）
+          rm -rf dl/go-mod-cache
           make download -j$(nproc)
-          find dl -size -1024c -exec rm -f {} \;
+          # 跳过 go-mod-cache，否则会误删 Go 模块的元数据小文件
+          find dl -path 'dl/go-mod-cache' -prune -o -size -1024c -exec rm -f {} \;
 
       - name: Build firmware
         working-directory: zwrt
@@ -235,4 +239,5 @@ jobs:
           path: |
             zwrt/.ccache
             zwrt/dl
+            !zwrt/dl/go-mod-cache
           key: zwrt-g7615av5-ccache-${{ hashFiles('configs/**') }}-${{ github.run_id }}
