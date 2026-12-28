@@ -136,6 +136,22 @@ jobs:
               *) echo "prune out-of-tree kmod: $d"; rm -rf "$d" ;;
             esac
           done
+          # 主树 package/kernel/ 下还有大量面向其他芯片/平台的独立外挂内核模块
+          # （mac80211 backports / mt76 / Realtek r81xx / ath10k-ct 等），
+          # ALL_KMODS 会把它们全部选中，其中不少与 ZWRT 7.3.10 内核不兼容
+          # （r8101 编译失败、mac80211 backports ath9k gpio.c 类型冲突）。
+          # 仅保留目标机相关且已验证可编译的目录；package/kernel/linux 是标准
+          # in-tree 模块集合（modules/*.mk），必须保留以生成完整 kmod 源。
+          for d in package/kernel/*/; do
+            d="${d%/}"
+            case "$d" in
+              package/kernel/linux|package/kernel/g7615-fttr|package/kernel/trelay|\
+              package/kernel/ubootenv-nvram|package/kernel/button-hotplug|\
+              package/kernel/gpio-button-hotplug|package/kernel/cryptodev-linux|\
+              package/kernel/nat46) ;;
+              *) echo "prune incompatible in-tree kmod: $d"; rm -rf "$d" ;;
+            esac
+          done
           ./scripts/feeds install -a
 
       - name: Apply .config
