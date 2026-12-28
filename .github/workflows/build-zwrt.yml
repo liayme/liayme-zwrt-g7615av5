@@ -123,13 +123,13 @@ jobs:
         working-directory: zwrt
         run: |
           ./scripts/feeds update -a
-          # ALL_KMODS 会把第三方 feed 中所有外挂 kmod 一并选中编译，其中大量
+          # ALL_KMODS 会把所有 feed 中外挂 kmod 一并选中编译，其中大量
           # 与 G7615AV5 无关且与 ZWRT 7.3 内核不兼容（pf-ring / fibocom-qmi-wwan /
-          # jool / netatop 等）。自动剔除 feeds/packages 下所有含 KernelPackage
-          # 的外挂模块，仅保留目标机需要的 mtd-rw 与 mdio-netlink；
+          # jool / netatop / dahdi-linux 等）。自动扫描全部 feeds/* 下所有含
+          # KernelPackage 的外挂模块，仅保留目标机需要的 mtd-rw 与 mdio-netlink；
           # 主树 in-tree 标准内核模块（package/kernel/linux/modules/*.mk）不受影响，
           # 仍由 ALL_KMODS 全量编译为独立包供自建 kmod 源使用。
-          for mk in $(grep -rl '^define KernelPackage/' feeds/packages --include='Makefile'); do
+          for mk in $(grep -rl '^define KernelPackage/' feeds --include='Makefile'); do
             d="$(dirname "$mk")"
             case "$d" in
               feeds/packages/kernel/mtd-rw|feeds/packages/kernel/mdio-netlink) ;;
