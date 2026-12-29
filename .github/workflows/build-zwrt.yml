@@ -213,6 +213,13 @@ jobs:
           ls -lh release/
           cat release/SHA256SUMS.txt
 
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: zwrt-g7615av5-release
+          path: release/*
+          if-no-files-found: error
+
       # 自建 kmod 软件源 -> GitHub Pages（gh-pages 分支）
       # 一次性前置：仓库 Settings -> Pages -> Source 选 "Deploy from a branch" -> gh-pages / root
       # 路由器上 /etc/apk/repositories.d/customfeeds.list 写入：
@@ -226,7 +233,8 @@ jobs:
           rm -rf kmod-pages/packages
           cp -a zwrt/bin/targets/zte/zx279133/packages kmod-pages/packages
           echo "kmod packages: $(find kmod-pages/packages -name '*.apk' | wc -l) apk files"
-          find kmod-pages/packages -maxdepth 1 -type f | head -20
+          # 用 sed 代替 head：set -o pipefail 下 head 提前关闭管道会触发 SIGPIPE 使步骤失败
+          find kmod-pages/packages -maxdepth 1 -type f | sed -n '1,20p'
 
       - name: Publish kmod source to GitHub Pages
         if: ${{ inputs.all_kmods && github.event_name == 'workflow_dispatch' }}
